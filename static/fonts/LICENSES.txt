@@ -1,0 +1,4 @@
+Fonts bundled with Playover, all under the SIL Open Font License 1.1 (https://openfontlicense.org):
+- IBM Plex Sans Hebrew, IBM Plex Mono — Copyright IBM Corp.
+- Barlow Semi Condensed — Copyright Jeremy Tribby.
+- DSEG7 Classic — Copyright Keshikan (https://www.keshikan.net/fonts-e.html).

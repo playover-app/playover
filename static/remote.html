@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="/i18n.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a0b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Playover">
+<link rel="manifest" href="/remote.webmanifest">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<title>Playover</title>
+<style>
+@font-face{font-family:"Plex He";src:url(/fonts/plex-he-hebrew-400.woff2) format("woff2");font-weight:400;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Plex He";src:url(/fonts/plex-he-latin-400.woff2) format("woff2");font-weight:400;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2190-21FF,U+2212,U+2215}
+@font-face{font-family:"Plex He";src:url(/fonts/plex-he-hebrew-500.woff2) format("woff2");font-weight:500;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Plex He";src:url(/fonts/plex-he-latin-500.woff2) format("woff2");font-weight:500;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2190-21FF,U+2212,U+2215}
+@font-face{font-family:"Plex He";src:url(/fonts/plex-he-hebrew-600.woff2) format("woff2");font-weight:600;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Plex He";src:url(/fonts/plex-he-latin-600.woff2) format("woff2");font-weight:600;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2190-21FF,U+2212,U+2215}
+@font-face{font-family:"Plex He";src:url(/fonts/plex-he-hebrew-700.woff2) format("woff2");font-weight:700;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Plex He";src:url(/fonts/plex-he-latin-700.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2190-21FF,U+2212,U+2215}
+@font-face{font-family:"Plex Mono";src:url(/fonts/plex-mono-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:"Barlow SC";src:url(/fonts/barlow-sc-700.woff2) format("woff2");font-weight:700}
+:root{--bg:#0a0b0d;--bg2:#0f1114;--panel:#14161a;--raised:#1d2026;--line:#262a31;--line2:#31363f;--text:#e7e9ec;--dim:#a3a9b4;--muted:#6e7582;--amber:#ffb13b;--amber-d:#3a2c14;--red:#ff4d5e;--green:#3ddc84;
+  --mono:"Plex Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;--sans:"Plex He",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.4 var(--sans);overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+button{font:inherit;color:inherit;background:var(--raised);border:1px solid var(--line2);border-radius:12px;min-height:46px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}
+button:active{transform:scale(.97);background:#262a31}
+button:disabled{opacity:.35}
+button.on{background:#e6e9ed;border-color:#e6e9ed;color:#121417;font-weight:600}
+.mono{font-family:var(--mono)}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px}
+header img{width:26px;height:26px}
+header b{flex:1;font-size:16px}
+.pill.wait{background:#2e2614;color:var(--amber)}
+#wake{min-height:30px;padding:0 10px;font-size:12px;border-radius:20px;color:var(--muted)}
+#wake.on{background:#143322;border-color:#46d483;color:#8ff0b6;font-weight:500}
+.pill{font-size:12px;border-radius:20px;padding:3px 10px;background:#1a2a20;color:var(--green)}
+.pill.off{background:#2a1a1e;color:#ff8a96}
+main{flex:1;overflow:auto;padding:0 14px 110px}
+.tab{display:none}.tab.on{display:block}
+.tn{text-align:center}
+.tn .nt{font:700 92px/1 "Barlow SC",var(--mono);color:var(--muted);margin-top:6px;direction:ltr}
+.tn .nt sub{font-size:24px}
+.tn.ok .nt{color:var(--green);text-shadow:0 0 26px #3ddc8466}.tn.near .nt{color:var(--amber)}
+.tn .cents{font:600 17px var(--mono);direction:ltr;min-height:24px}
+.tn .sub{display:flex;justify-content:space-between;color:var(--muted);font:12.5px var(--mono);direction:ltr;margin-top:4px}
+#tnNeedle{transition:transform .1s linear;transform-origin:150px 140px}
+.tstr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;direction:ltr;margin-top:10px}
+.tstr button{min-width:52px;font:600 16px var(--mono);flex-direction:column;gap:0;min-height:52px}
+.tstr button small{font:10px var(--sans);color:var(--muted)}
+.tstr button.ok{border-color:var(--green);color:var(--green)}.tstr button.near{border-color:var(--amber);color:var(--amber)}
+.tstr button.lock{background:#2c3138;border-color:#e6e9ed;color:#fff}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.now{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
+.cover{width:72px;height:72px;border-radius:10px;background:#1d2026 center/cover no-repeat}
+.now h2{margin:0;font-size:18px;line-height:1.25;unicode-bidi:plaintext}
+.now .ar{color:var(--dim);font-size:14px;unicode-bidi:plaintext}
+.now .st{color:var(--amber);font-size:13px;margin-top:2px}
+.lcds{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px;margin-top:12px;direction:ltr}
+.lcd{background:linear-gradient(#050607,#0a0c0e);border:1px solid #000;border-radius:8px;padding:6px 10px;box-shadow:inset 0 2px 6px #000,0 1px 0 #ffffff10}
+.lcd small{display:block;font:500 10.5px var(--sans);color:#7a6a4c}
+.lcd b{font:700 26px/1.1 "Barlow SC",var(--mono);color:var(--amber);text-shadow:0 0 12px #ffb13b59}
+.lcd b i{font-style:normal;font-size:13px;color:#9a7434}
+.seek{margin-top:12px;direction:ltr}
+.seek input{width:100%;accent-color:#e6e9ed;height:28px}
+.times{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted);direction:ltr}
+.transport{display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr 1fr;gap:8px;align-items:center;margin-top:8px;direction:ltr}
+.transport button{min-height:56px;font-size:20px}
+#play{min-height:72px;border-radius:50%;background:radial-gradient(circle at 50% 28%,#fff,#c5cbd2);border:1px solid #8b939d;color:#121417;font-size:28px}
+#play.run{background:radial-gradient(circle at 50% 28%,#8ff0b6,#2fbf71);border-color:#1f8a50;color:#06210f;box-shadow:0 0 22px #46d48455}
+#rec{color:var(--red);background:#2a1014;border-color:#7a2632}#rec.on{background:var(--red);border-color:#ff8a96;color:#fff}
+.toggles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.toggles button{flex-direction:column;gap:2px;font-size:12px;min-height:58px}
+.toggles button span{font-size:18px}
+.row{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;margin:10px 0}
+.row label{color:var(--dim)}
+.step{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;direction:ltr}
+.step .v{background:#07080a;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;font:600 20px var(--mono);color:var(--amber)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;direction:ltr}
+.chips button{min-height:36px;padding:0 12px;font:13px var(--mono)}
+.stem{display:grid;grid-template-columns:10px 1fr 46px 46px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #1b1e24}
+.stem:first-child{border-top:none}
+.stem i{width:10px;height:10px;border-radius:50%}
+.stem .nm{font-weight:600;font-size:14px;unicode-bidi:plaintext}
+.stem input{grid-column:2/3;width:100%;accent-color:#e6e9ed;direction:ltr}
+.stem button{min-height:40px;padding:0;font:700 13px var(--sans)}
+.stem button.m.on{background:#4a1a22;border-color:var(--red);color:#ff8a96}
+.stem button.s.on{background:var(--amber-d);border-color:var(--amber);color:var(--amber)}
+h3{font-size:13px;color:var(--muted);letter-spacing:.06em;margin:16px 4px 6px;font-weight:600}
+.search{width:100%;height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font:15px var(--sans);padding:0 14px;margin:10px 0}
+.song{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:8px 4px;border-bottom:1px solid #16191e}
+.song .th{width:48px;height:48px;border-radius:8px;background:#1d2026 center/cover no-repeat}
+.song b{display:block;font-weight:600;unicode-bidi:plaintext;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song small{color:var(--muted);unicode-bidi:plaintext}
+.song .k{font:12px var(--mono);color:var(--dim);direction:ltr}
+.song.cur b{color:var(--amber)}
+.sl{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+.sl summary{list-style:none;padding:14px;display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.sl summary::-webkit-details-marker{display:none}
+.sl .it{display:grid;grid-template-columns:24px 1fr auto;gap:10px;padding:10px 14px;border-top:1px solid #1b1e24;align-items:center}
+.sl .it .n{font:12px var(--mono);color:var(--muted)}
+.sl .it.cur{background:#1b1d22}.sl .it.cur b{color:var(--amber)}
+.sl .it b{font-weight:600;unicode-bidi:plaintext}
+.setbar{display:flex;align-items:center;gap:8px;margin-top:10px;direction:ltr}
+.setbar .nm{flex:1;text-align:center;font-size:13px;color:var(--dim);direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);background:#0d0f12ee;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:transparent;border:none;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);min-height:54px}
+nav button.on{color:#fff;background:#262a31;border-color:transparent;font-weight:500}
+nav button span{font-size:20px}
+.install{background:#1a1712;border:1px solid #5a4420;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:14px;color:var(--dim)}
+.install b{color:var(--text)}
+.install button{min-height:34px;margin-top:8px;font-size:13px}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+.busy{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:9;font-size:15px}
+.busy.on{display:grid}
+</style>
+</head>
+<body>
+<header><img src="/icon.png" alt=""><b>Playover</b><button id="wake" title="משאיר את מסך הטלפון דלוק כשהשלט פתוח">☀ מסך דלוק</button><span class="pill off" id="conn">מתחבר…</span></header>
+<main>
+  <div class="install" id="install" style="display:none"></div>
+
+  <section class="tab on" id="t-play">
+    <div class="card">
+      <div class="now"><div class="cover" id="cover"></div><div style="min-width:0"><h2 id="title" translate="no">אין שיר פתוח</h2><div class="ar" id="artist" translate="no"></div><div class="st" id="stage"></div></div></div>
+      <div class="lcds"><div class="lcd"><small>אקורד</small><b id="chord">—</b></div><div class="lcd"><small>סולם</small><b id="key">—</b></div><div class="lcd"><small>BPM</small><b id="bpm">—</b></div></div>
+      <div class="seek"><input type="range" id="seek" min="0" max="1000" value="0"><div class="times"><span id="tcur">0:00</span><span id="tdur">0:00</span></div></div>
+      <div class="transport">
+        <button id="prev" title="שיר קודם">⏮</button>
+        <button id="back" title="להתחלה">↺</button>
+        <button id="play">▶</button>
+        <button id="next" title="שיר הבא">⏭</button>
+        <button id="rec" title="הקלטה">●</button>
+      </div>
+      <div class="setbar" id="setbar" style="display:none"><span class="nm" id="setname" translate="no"></span></div>
+      <div class="toggles">
+        <button id="loop"><span>⟲</span>לולאה</button>
+        <button id="metro"><span>♩</span>מטרונום</button>
+        <button id="count"><span>1234</span>ספירה</button>
+        <button id="trainer"><span>⇡</span>מאמן</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row"><label>טמפו</label><div class="step"><button id="tdown">−</button><div class="v" id="tempo">100%</div><button id="tup">+</button></div></div>
+      <div class="chips" id="tchips"><button data-v="60">60</button><button data-v="70">70</button><button data-v="80">80</button><button data-v="90">90</button><button data-v="100">100</button></div>
+      <div class="row"><label>פיץ׳</label><div class="step"><button id="pdown">−</button><div class="v" id="pitch">0</div><button id="pup">+</button></div></div>
+    </div>
+
+    <h3>מיקסר</h3>
+    <div class="card" id="mixer"><div class="empty">פתח שיר כדי לראות את הערוצים</div></div>
+  </section>
+
+  <section class="tab" id="t-songs">
+    <input class="search" id="q" type="search" placeholder="חיפוש שיר, אמן או אלבום">
+    <div id="songs"></div>
+  </section>
+
+  <section class="tab" id="t-sets"><div id="sets"></div></section>
+  <section class="tab" id="t-tune">
+    <div class="card tn" id="tn">
+      <div class="muted" id="tnTuning" style="font-size:13px;color:var(--dim)"></div>
+      <div class="nt"><span id="tnNote">–</span><sub id="tnOct"></sub></div>
+      <svg viewBox="0 0 300 150" style="width:100%;max-width:420px;display:block;margin:0 auto">
+        <path d="M30 140 A120 120 0 0 1 270 140" stroke="#26292e" stroke-width="12" fill="none"/>
+        <path d="M137.5 20.6 A120 120 0 0 1 162.5 20.6" stroke="#3ddc8466" stroke-width="12" fill="none"/>
+        <line x1="150" y1="14" x2="150" y2="34" stroke="#3ddc84" stroke-width="2.5"/>
+        <g id="tnNeedle"><line x1="150" y1="140" x2="150" y2="26" stroke="#ffb547" stroke-width="3.5" stroke-linecap="round"/><circle cx="150" cy="140" r="7" fill="#ffb547"/></g>
+      </svg>
+      <div class="cents" id="tnCents"></div>
+      <div class="sub"><span id="tnHz"></span><span id="tnHeard"></span></div>
+      <div class="tstr" id="tnStr"></div>
+      <div class="empty" id="tnMsg" style="padding:10px 0 0"></div>
+    </div>
+    <div class="empty" style="font-size:12.5px">הטיונר מקשיב לכניסה של כרטיס הקול במחשב (אותה כניסה של ההקלטה), ומוצג כאן. לחיצה על מיתר משמיעה צליל ייחוס מהמחשב.</div>
+  </section>
+</main>
+<nav><button class="on" data-t="play"><span>▶</span>נגן</button><button data-t="songs"><span>♫</span>שירים</button><button data-t="sets"><span>☰</span>סטליסטים</button><button data-t="tune"><span>♯</span>טיונר</button></nav>
+<div class="busy" id="busy">מעבד במחשב…</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = s => { s = Math.max(0, s || 0); return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); };
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} };
+let T = null, curTab = "play";
+let ws = null, S = null, songs = [], setlists = [], seeking = false;
+
+let lastMsg = 0, retry = 0;
+function connect() {
+  if (ws && ws.readyState <= 1) return;
+  const me = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws?role=remote`);
+  ws = me;
+  me.onopen = () => { retry = 0; lastMsg = Date.now(); setConn(true, "מחובר"); if (curTab === "tune") cmd("tuner", { on: true }); };
+  me.onmessage = e => { const m = JSON.parse(e.data); lastMsg = Date.now();
+    if (m.type === "state") { if (m.s.lang && m.s.lang !== LANG) { setLang(m.s.lang); location.reload(); return; } S = m.s; setConn(true, "מחובר"); render(); }
+    else if (m.type === "pong") { if (!m.desktop) setConn(false, "התוכנה במחשב סגורה"); else if ($("#conn").textContent !== tr("מחובר")) setConn(true, "מחובר"); }
+    else if (m.type === "nodesktop") setConn(false, "התוכנה במחשב סגורה");
+    else if (m.type === "setlists") loadSets();
+    else if (m.type === "tuner") { T = m.t; renderTuner(); } };
+  me.onclose = e => {
+    if (ws !== me) return;                    // an old socket we already replaced
+    ws = null;
+    if (e.code === 4401) { setConn(false, "הקוד הוחלף. סרוק מחדש"); return; }
+    setConn("wait", "מתחבר מחדש…");
+    if (!document.hidden) setTimeout(connect, Math.min(4000, 300 * 2 ** retry++));
+  };
+}
+// A socket can look "open" after the phone slept while the connection is actually dead.
+// Heartbeat: ping every 3 s; nothing heard for 8 s → drop it and reconnect.
+function reconnect() { const old = ws; ws = null; try { old && old.close(); } catch {} setConn("wait", "מתחבר מחדש…"); connect(); }
+function ping() { if (ws?.readyState === 1) try { ws.send('{"type":"ping"}'); } catch {} }
+setInterval(() => { if (document.hidden) return; if (ws?.readyState === 1) { ping(); if (Date.now() - lastMsg > 8000) reconnect(); } else if (!ws) connect(); }, 3000);
+function wakeUp() {                            // the phone came back: check the link right away
+  Wake.enable();
+  if (!ws || ws.readyState > 1) { connect(); return; }
+  const t = Date.now(); ping();
+  setTimeout(() => { if (lastMsg < t) reconnect(); }, 1200);
+}
+
+// ---- keep the screen on while the remote is open (screen off = the phone suspends the page)
+// Wake Lock needs https; over the home network (http) a tiny muted looping video does the same job.
+const NOSLEEP = "data:video/mp4;base64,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";
+const Wake = {
+  want: true, lock: null, vid: null,
+  init() { try { this.want = localStorage.getItem("ss.wake") !== "0"; } catch {} this.ui(); this.enable(); },
+  async enable() {
+    if (!this.want || document.hidden) return;
+    if (navigator.wakeLock && window.isSecureContext) {
+      if (this.lock) return;
+      try { this.lock = await navigator.wakeLock.request("screen"); this.lock.addEventListener("release", () => { this.lock = null; this.ui(); }); this.ui(); return; } catch {}
+    }
+    if (!this.vid) {
+      const v = document.createElement("video");
+      v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", ""); v.setAttribute("muted", "");
+      v.muted = true; v.loop = true; v.src = NOSLEEP;
+      v.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none";
+      document.body.appendChild(v); this.vid = v;
+      v.addEventListener("playing", () => this.ui()); v.addEventListener("pause", () => this.ui());
+    }
+    if (this.vid.paused) try { await this.vid.play(); } catch {}
+    this.ui();
+  },
+  disable() { try { this.lock && this.lock.release(); } catch {} this.lock = null; this.vid && this.vid.pause(); this.ui(); },
+  active() { return !!this.lock || !!(this.vid && !this.vid.paused); },
+  toggle() { this.want = !this.want; try { localStorage.setItem("ss.wake", this.want ? "1" : "0"); } catch {} this.want ? this.enable() : this.disable(); },
+  ui() { const b = $("#wake"); if (!b) return; b.classList.toggle("on", this.want && this.active()); b.textContent = this.want ? (this.active() ? "☀ מסך דלוק" : "☀ גע להפעלה") : "☾ מסך רגיל"; },
+};
+$("#wake").onclick = e => { e.stopPropagation(); buzz(); Wake.toggle(); };
+// browsers only start media after a touch: retry on any touch until it runs
+["touchend", "click"].forEach(ev => document.addEventListener(ev, () => { if (Wake.want && !Wake.active()) Wake.enable(); }, { passive: true }));
+
+function setConn(ok, txt) { const c = $("#conn"); c.textContent = txt; c.classList.toggle("wait", ok === "wait"); c.classList.toggle("off", !ok); }
+function cmd(a, extra = {}) { buzz(); if (ws?.readyState === 1) ws.send(JSON.stringify({ type: "cmd", a, ...extra })); }
+const act = name => cmd("action", { name });
+
+function render() {
+  if (!S) return;
+  const s = S.song;
+  $("#title").textContent = s ? s.title : tr("אין שיר פתוח");
+  $("#artist").textContent = s?.artist || "";
+  $("#cover").style.backgroundImage = s?.cover ? `url('/api/songs/${s.id}/cover')` : "";
+  $("#stage").textContent = s && s.status !== "ready" ? (s.stage || s.status) + (s.progress ? ` · ${Math.round(s.progress * 100)}%` : "") : "";
+  $("#chord").innerHTML = S.chord ? esc(S.chord) + (S.next ? ` <i>→ ${esc(S.next)}</i>` : "") : "—";
+  $("#key").textContent = S.key || "—"; $("#bpm").textContent = S.bpm ?? "—";
+  if (!seeking) $("#seek").value = S.dur ? S.pos / S.dur * 1000 : 0;
+  $("#tcur").textContent = fmt(S.pos); $("#tdur").textContent = fmt(S.dur);
+  $("#play").textContent = S.playing ? "❚❚" : "▶"; $("#play").classList.toggle("run", !!S.playing);
+  const r = S.ready;
+  ["#play", "#back", "#seek", "#loop", "#trainer", "#tdown", "#tup", "#pdown", "#pup", "#rec"].forEach(id => $(id).disabled = !r);
+  $("#tchips").querySelectorAll("button").forEach(b => { b.disabled = !r; b.classList.toggle("on", +b.dataset.v === S.tempo); });
+  $("#loop").classList.toggle("on", S.loop.on); $("#loop").disabled = !r || !S.loop.has;
+  $("#metro").classList.toggle("on", S.metro.on); $("#count").classList.toggle("on", !!S.metro.countIn);
+  $("#trainer").classList.toggle("on", S.trainer.active); $("#trainer").disabled = !r || (!S.trainer.has && !S.trainer.active);
+  $("#rec").classList.toggle("on", S.rec.active); $("#rec").disabled = !r || !S.rec.ready || S.rec.busy;
+  $("#tempo").textContent = S.tempo + "%"; $("#pitch").textContent = (S.pitch > 0 ? "+" : "") + S.pitch;
+  $("#prev").disabled = $("#next").disabled = !S.setlist;
+  $("#setbar").style.display = S.setlist ? "" : "none";
+  if (S.setlist) $("#setname").textContent = `${S.setlist.name} · ${S.setlist.index + 1}/${S.setlist.count}`;
+  $("#busy").classList.toggle("on", !!S.busy);
+  const mx = $("#mixer");
+  if (!S.stems.length) mx.innerHTML = `<div class="empty">פתח שיר כדי לראות את הערוצים</div>`;
+  else {
+    const sig = S.stems.map(x => x.id).join();
+    if (mx.dataset.sig !== sig) {
+      mx.dataset.sig = sig;
+      mx.innerHTML = S.stems.map(x => `<div class="stem" data-s="${x.id}"><i style="background:${x.color}"></i><span class="nm">${esc(x.label)}</span>
+        <button class="m">M</button><button class="s">S</button><span></span><input type="range" min="0" max="1000"><span></span><span></span></div>`).join("");
+    }
+    for (const x of S.stems) {
+      const row = mx.querySelector(`[data-s="${x.id}"]`); if (!row) continue;
+      row.querySelector(".m").classList.toggle("on", x.mute); row.querySelector(".s").classList.toggle("on", x.solo);
+      const inp = row.querySelector("input"); if (document.activeElement !== inp && !inp.dataset.drag) inp.value = Math.round(x.pos * 1000);
+    }
+  }
+  if ($("#t-songs").classList.contains("on")) markSongs();
+  if ($("#t-sets").classList.contains("on")) markSets();
+}
+$("#play").onclick = () => act("play_pause");
+$("#back").onclick = () => act("back");
+$("#prev").onclick = () => act("setlist_prev");
+$("#next").onclick = () => act("setlist_next");
+$("#rec").onclick = () => act("record_toggle");
+$("#loop").onclick = () => act("loop_toggle");
+$("#metro").onclick = () => act("metro_toggle");
+$("#count").onclick = () => act("countin_toggle");
+$("#trainer").onclick = () => act("trainer_toggle");
+$("#tdown").onclick = () => cmd("tempo", { v: (S?.tempo || 100) - 5 });
+$("#tup").onclick = () => cmd("tempo", { v: (S?.tempo || 100) + 5 });
+$("#tchips").onclick = e => { const b = e.target.closest("button"); if (b) cmd("tempo", { v: +b.dataset.v }); };
+$("#pdown").onclick = () => cmd("pitch", { v: (S?.pitch || 0) - 1 });
+$("#pup").onclick = () => cmd("pitch", { v: (S?.pitch || 0) + 1 });
+$("#seek").addEventListener("input", () => { seeking = true; if (S) $("#tcur").textContent = fmt($("#seek").value / 1000 * S.dur); });
+$("#seek").addEventListener("change", () => { if (S) cmd("seek", { t: $("#seek").value / 1000 * S.dur }); setTimeout(() => seeking = false, 400); });
+$("#mixer").addEventListener("click", e => { const b = e.target.closest("button"), row = e.target.closest(".stem"); if (!b || !row) return; cmd(b.classList.contains("m") ? "mute" : "solo", { stem: row.dataset.s }); });
+let faderT = null;
+$("#mixer").addEventListener("input", e => { const row = e.target.closest(".stem"); if (!row) return; e.target.dataset.drag = "1"; clearTimeout(faderT);
+  faderT = setTimeout(() => { if (ws?.readyState === 1) ws.send(JSON.stringify({ type: "cmd", a: "fader", stem: row.dataset.s, pos: e.target.value / 1000 })); }, 60); });
+$("#mixer").addEventListener("change", e => { delete e.target.dataset.drag; });
+
+// ---- songs
+async function loadSongs() { try { const r = await fetch("/api/songs"); songs = await r.json(); } catch { songs = []; } renderSongs(); }
+function renderSongs() {
+  const q = $("#q").value.trim().toLowerCase();
+  const list = songs.filter(s => !q || [s.title, s.tags?.artist, s.tags?.album].join(" ").toLowerCase().includes(q));
+  $("#songs").innerHTML = list.map(s => `<div class="song" data-id="${s.id}"><div class="th" ${s.cover ? `style="background-image:url('/api/songs/${s.id}/cover')"` : ""}></div>
+    <div style="min-width:0"><b translate="no">${esc(s.title)}</b><small><span translate="no">${esc(s.tags?.artist || "")}</span>${s.status !== "ready" ? " · " + esc(s.status === "error" ? "שגיאה" : "בעיבוד") : ""}</small></div>
+    <span class="k">${s.analysis?.bpm ? Math.round(s.analysis.bpm) + " bpm" : ""}</span></div>`).join("") || `<div class="empty">אין שירים בספרייה</div>`;
+  markSongs();
+}
+function markSongs() { document.querySelectorAll(".song").forEach(el => el.classList.toggle("cur", el.dataset.id === S?.song?.id)); }
+$("#q").oninput = renderSongs;
+$("#songs").onclick = e => { const el = e.target.closest(".song"); if (el) { cmd("select", { id: el.dataset.id }); showTab("play"); } };
+
+// ---- setlists
+async function loadSets() { try { const r = await fetch("/api/setlists"); setlists = await r.json(); } catch { setlists = []; } if (!songs.length) await loadSongs(); renderSets(); }
+function renderSets() {
+  const byId = Object.fromEntries(songs.map(s => [s.id, s]));
+  $("#sets").innerHTML = setlists.map(sl => `<details class="sl" ${S?.setlist?.id === sl.id ? "open" : ""}><summary><span translate="no">${esc(sl.name)}</span><span class="mono" style="color:var(--muted);font-size:13px">${sl.items.length}</span></summary>
+    ${sl.items.map((it, i) => `<div class="it" data-sl="${sl.id}" data-i="${i}"><span class="n">${i + 1}</span><b translate="no">${esc(byId[it.sid]?.title || tr("נמחק"))}</b><button data-play style="min-height:36px">▶</button></div>`).join("")}
+    </details>`).join("") || `<div class="empty">אין סטליסטים. יוצרים אותם בתוכנה במחשב.</div>`;
+  markSets();
+}
+function markSets() { document.querySelectorAll(".sl .it").forEach(el => el.classList.toggle("cur", S?.setlist?.id === el.dataset.sl && S.setlist.index === +el.dataset.i)); }
+$("#sets").onclick = e => { const it = e.target.closest(".it"); if (!it) return; cmd("setlist", { id: it.dataset.sl, index: +it.dataset.i, play: !!e.target.closest("[data-play]") }); showTab("play"); };
+
+
+// ---- tuner (detection runs on the desktop; this only shows it)
+function renderTuner() {
+  const t = T, box = $("#tn"); if (!t) return;
+  const sig = t.on && t.sig, ac = sig ? Math.abs(t.cents) : 99;
+  box.classList.toggle("ok", sig && ac <= 3); box.classList.toggle("near", sig && ac > 3 && ac <= 15);
+  $("#tnTuning").textContent = t.tuning || "";
+  $("#tnNote").textContent = sig ? t.note : "–"; $("#tnOct").textContent = sig ? t.oct : "";
+  $("#tnNeedle").style.transform = `rotate(${sig ? Math.max(-50, Math.min(50, t.cents)) * 1.2 : 0}deg)`;
+  $("#tnNeedle").style.opacity = sig ? 1 : .25;
+  $("#tnCents").textContent = !sig ? "" : ac <= 3 ? "✓ מכוון" : ac > 50 ? (t.cents > 0 ? "גבוה מדי ↓ שחרר" : "נמוך מדי ↑ הדק") : (t.cents > 0 ? "+" : "") + t.cents.toFixed(1) + "¢ " + (t.cents > 0 ? "↓" : "↑");
+  $("#tnHz").textContent = sig ? t.hz.toFixed(1) + " Hz" : ""; $("#tnHeard").textContent = sig && t.heard !== t.note + t.oct ? "נשמע: " + t.heard : "";
+  $("#tnMsg").textContent = !t.on ? "הטיונר במחשב סגור" : !t.input ? "צריך לאשר גישה לכניסה בחלון הטיונר במחשב" : !sig ? "פרוט מיתר אחד ותן לו לצלצל" : "";
+  const el = $("#tnStr"), key = (t.mids || []).join();
+  if (el.dataset.k !== key) {
+    el.dataset.k = key;
+    el.innerHTML = t.mids?.length ? `<button data-m="">אוטו</button>` + t.mids.map((m, i) => `<button data-m="${m}">${esc(t.strings[i].replace(/-?\d+$/, ""))}<small>${t.mids.length - i}</small></button>`).join("") : "";
+  }
+  el.querySelectorAll("button").forEach(b => {
+    const m = b.dataset.m === "" ? null : +b.dataset.m, i = (t.mids || []).indexOf(m), hit = sig && m != null && t.si === i;
+    b.classList.toggle("lock", m === t.lock || (m == null && t.lock == null)); b.classList.toggle("ok", hit && ac <= 3); b.classList.toggle("near", hit && ac > 3);
+  });
+}
+$("#tnStr").onclick = e => { const b = e.target.closest("button"); if (!b) return; cmd("tuner_lock", { m: b.dataset.m === "" ? null : +b.dataset.m }); };
+
+// ---- tabs
+function showTab(t) {
+  if (t !== curTab && (t === "tune" || curTab === "tune")) cmd("tuner", { on: t === "tune" });
+  curTab = t;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.id === "t-" + t));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  if (t === "songs") loadSongs(); if (t === "sets") loadSets();
+}
+document.querySelector("nav").onclick = e => { const b = e.target.closest("button"); if (b) { buzz(); showTab(b.dataset.t); } };
+
+// ---- "install" guidance (add to home screen)
+(function () {
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  let dismissed = false; try { dismissed = localStorage.getItem("ss.installed") === "1"; } catch {}
+  if (standalone || dismissed) return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const box = $("#install"); box.style.display = "";
+  box.innerHTML = `<b>להתקנה כאפליקציה:</b> ` + (ios ? `לחץ על כפתור השיתוף (ריבוע עם חץ) ובחר <b>"הוסף למסך הבית"</b>.` : `פתח את תפריט הדפדפן (⋮) ובחר <b>"הוסף למסך הבית"</b>.`) +
+    `<br>ככה Playover ייפתח ישר מהמסך הראשי, במסך מלא.<br><button id="hideInstall">הבנתי</button>`;
+  $("#hideInstall").onclick = () => { box.style.display = "none"; try { localStorage.setItem("ss.installed", "1"); } catch {} };
+})();
+
+connect(); Wake.init();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) wakeUp(); });
+window.addEventListener("pageshow", wakeUp); window.addEventListener("online", wakeUp); window.addEventListener("focus", wakeUp);
+</script>
+</body>
+</html>
