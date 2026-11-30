@@ -1,0 +1,28 @@
+# Everything below is created on the user's machine and must never be committed.
+
+# Python, the libraries and uv (install.bat puts them here)
+.venv/
+.python/
+.tools/
+__pycache__/
+*.pyc
+
+# downloaded AI models, caches and the ffmpeg copy
+models/
+.cache/
+bin/
+
+# the user's songs, settings and logs
+library/
+settings.json
+setlists.json
+*.tmp
+app.log
+
+# markers written by the scripts
+.onedrive-ok
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
