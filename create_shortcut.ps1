@@ -24,8 +24,13 @@ switch ($Where) {
         $folders = @($menu)
         if (Test-Path -LiteralPath (Join-Path $desk 'Playover.lnk')) { $folders += $desk }   # already there: keep it
         else {
-            $a = Read-Host 'Add a Playover shortcut to the Desktop too? [Y/n]'
-            if ($a -notmatch '^\s*[nN]') { $folders += $desk }
+            # only Y, N or Enter (= Y) count; anything else (a typo, a Hebrew keyboard layout) asks again
+            while ($true) {
+                $a = (Read-Host 'Add a Playover shortcut to the Desktop too? [Y/n]').Trim().ToUpper()
+                if ($a -in '', 'Y', 'YES', 'N', 'NO') { break }
+                Write-Host '  Please type Y or N (check that the keyboard is set to English).' -ForegroundColor Yellow
+            }
+            if ($a -notlike 'N*') { $folders += $desk }
         }
     }
 }

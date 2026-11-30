@@ -71,7 +71,7 @@ macOS and Linux versions are planned.
 ## Privacy
 
 Everything runs locally. Playover sends nothing anywhere: no analytics, no telemetry, no account.
-It only connects to the internet to download its own components and models, and when you import a song from a link.
+It only connects to the internet to download its own components and models, when you import a song from a link, and once a day to ask GitHub whether a new version is out (Help → About lets you turn that off). Updates install from Help → About: the download is checked against its published SHA-256 before anything is replaced, and your songs, settings and models are never touched.
 The phone remote works only on Wi-Fi networks you have approved, so it is never open on a café or hotel network.
 
 ## Troubleshooting

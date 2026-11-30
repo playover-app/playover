@@ -13,7 +13,14 @@ function Size-Of($paths) {
     return $sum
 }
 function Fmt($bytes) { if ($bytes -ge 1GB) { '{0:N1} GB' -f ($bytes / 1GB) } else { '{0:N0} MB' -f ($bytes / 1MB) } }
-function Ask($q) { do { $a = (Read-Host "$q [Y/N]").Trim().ToUpper() } until ($a -in 'Y', 'N'); return $a -eq 'Y' }
+function Ask($q) {
+    while ($true) {
+        $a = (Read-Host "$q [Y/N]").Trim().ToUpper()
+        if ($a -in 'Y', 'YES') { return $true }
+        if ($a -in 'N', 'NO') { return $false }
+        Write-Host '  Please type Y or N (check that the keyboard is set to English).' -ForegroundColor Yellow
+    }
+}
 
 if (-not (Test-Path -LiteralPath (Join-Path $AppDir 'app.py'))) {
     Write-Host "This doesn't look like a Playover folder: $AppDir" -ForegroundColor Red

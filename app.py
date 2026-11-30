@@ -22,6 +22,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.request
 import uuid
 import webbrowser
 from concurrent.futures import ThreadPoolExecutor
@@ -33,7 +34,7 @@ from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
-VERSION = "0.9.0"
+VERSION = "0.9.1"
 BASE = Path(__file__).resolve().parent
 for _k in [k for k in os.environ if k.startswith("STEM_STUDIO_")]:     # the app's old name
     os.environ.setdefault("PLAYOVER_" + _k[12:], os.environ[_k])
@@ -791,6 +792,136 @@ def license_text():
     p = BASE / "LICENSE"
     return Response(p.read_text(encoding="utf-8") if p.exists() else "GNU General Public License v3.0",
                     media_type="text/plain; charset=utf-8")
+
+
+# ---------------------------------------------------------------- updates
+# Once a day (and on demand from the About screen) the app asks GitHub for the latest release. Nothing is
+# sent except that request. "Update" downloads the release ZIP, checks its SHA-256 against the value GitHub
+# publishes for it, and hands over to update.ps1, which swaps the program files after the app has closed.
+# The songs, settings, Python environment and models are never touched.
+REPO = "playover-app/playover"
+REPO_URL = f"https://github.com/{REPO}"
+UPDATE_DIR = CACHE / "update"
+UPD = {"busy": False, "stage": "", "error": ""}
+
+
+def version_tuple(v: str) -> tuple:
+    nums = re.findall(r"\d+", v or "")
+    return tuple(int(x) for x in nums[:3]) + (0,) * (3 - len(nums[:3]))
+
+
+def fetch_latest_release() -> dict:
+    req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/latest",
+                                 headers={"Accept": "application/vnd.github+json", "User-Agent": f"Playover/{VERSION}"})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        rel = json.loads(r.read().decode("utf-8"))
+    asset = next((a for a in rel.get("assets", []) if re.fullmatch(r"Playover-[\w.\-]+\.zip", a.get("name", ""))), None)
+    sha = ""
+    if asset and str(asset.get("digest", "")).startswith("sha256:"):
+        sha = asset["digest"].split(":", 1)[1].lower()
+    if not sha:                      # fall back to the "SHA-256: ..." line in the release notes
+        m = re.search(r"SHA-?256:?\s*`?([0-9a-fA-F]{64})", rel.get("body") or "")
+        sha = m.group(1).lower() if m else ""
+    return {"version": (rel.get("tag_name") or "").lstrip("vV"), "notes": rel.get("body") or "",
+            "page": rel.get("html_url") or f"{REPO_URL}/releases/latest",
+            "asset": asset.get("browser_download_url") if asset else None,
+            "size": asset.get("size") if asset else None, "sha256": sha}
+
+
+@app.get("/api/update/check")
+def update_check(force: bool = False):
+    f = CACHE / "update.json"
+    data = None
+    try:
+        c = json.loads(f.read_text(encoding="utf-8"))
+        if not force and time.time() - c.get("t", 0) < 24 * 3600 and c.get("for") == VERSION:
+            data = c.get("data")
+    except Exception:
+        pass
+    if data is None:
+        try:
+            data = fetch_latest_release()
+        except Exception as e:
+            return {"current": VERSION, "available": False, "error": str(e)[:200]}
+        try:
+            CACHE.mkdir(exist_ok=True)
+            f.write_text(json.dumps({"t": time.time(), "for": VERSION, "data": data}), encoding="utf-8")
+        except Exception:
+            pass
+    newer = version_tuple(data.get("version")) > version_tuple(VERSION)
+    return {"current": VERSION, "available": newer, **data,
+            "auto": bool(newer and os.name == "nt" and data.get("asset") and data.get("sha256")),
+            "repo": REPO_URL}
+
+
+@app.get("/api/update/status")
+def update_status():
+    return UPD
+
+
+def run_update(info: dict) -> None:
+    import hashlib, zipfile
+    try:
+        url = info["asset"]
+        if not re.match(r"https://(github\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com)/", url):
+            raise RuntimeError("unexpected download address")
+        if UPDATE_DIR.exists():
+            shutil.rmtree(UPDATE_DIR, ignore_errors=True)
+        UPDATE_DIR.mkdir(parents=True, exist_ok=True)
+        zpath = UPDATE_DIR / "update.zip"
+        UPD.update(stage="download")
+        h = hashlib.sha256()
+        req = urllib.request.Request(url, headers={"User-Agent": f"Playover/{VERSION}"})
+        with urllib.request.urlopen(req, timeout=60) as r, open(zpath, "wb") as out:
+            while chunk := r.read(1 << 16):
+                h.update(chunk)
+                out.write(chunk)
+        UPD.update(stage="verify")
+        if h.hexdigest() != info["sha256"]:
+            raise RuntimeError("the downloaded file doesn't match its published SHA-256 - not installing it")
+        new = UPDATE_DIR / "new"
+        with zipfile.ZipFile(zpath) as z:
+            for n in z.namelist():           # no absolute paths or ".." in the archive
+                if n.startswith(("/", "\\")) or ".." in Path(n).parts:
+                    raise RuntimeError("unsafe path in the archive")
+            z.extractall(new)
+        root = new / "playover" if (new / "playover" / "app.py").exists() else new
+        if not (root / "app.py").exists() or not (root / "update.ps1").exists():
+            raise RuntimeError("the archive doesn't look like a Playover release")
+        UPD.update(stage="restart")
+        subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(root / "update.ps1"),
+                          "-AppDir", str(BASE), "-NewDir", str(root), "-WaitPid", str(os.getpid())],
+                         creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0), cwd=str(UPDATE_DIR))
+        time.sleep(1.5)
+        shutdown()
+    except Exception as e:
+        UPD.update(busy=False, stage="error", error=str(e)[:300])
+
+
+@app.post("/api/update/apply")
+def update_apply():
+    if UPD["busy"]:
+        return UPD
+    info = update_check()
+    if not info.get("auto"):
+        raise HTTPException(400, "automatic update isn't available - download it from the release page")
+    if current.get("proc") is not None:
+        raise HTTPException(409, "a separation is running - update when it finishes")
+    UPD.update(busy=True, stage="start", error="")
+    threading.Thread(target=run_update, args=(info,), daemon=True).start()
+    return UPD
+
+
+ALLOWED_LINKS = ("https://github.com/playover-app/",)
+
+
+@app.post("/api/open-link")
+def open_link(data: dict):
+    url = str(data.get("url", ""))
+    if not url.startswith(ALLOWED_LINKS):
+        raise HTTPException(400, "not allowed")
+    webbrowser.open(url)
+    return {"ok": True}
 
 
 @app.get("/api/settings")
@@ -2612,6 +2743,11 @@ def shutdown() -> None:
 
 if __name__ == "__main__":
     adopt_legacy_models()
+    for leftover in (UPDATE_DIR / "new", UPDATE_DIR / "update.zip"):     # from the last update, if any
+        try:
+            shutil.rmtree(leftover) if leftover.is_dir() else leftover.unlink(missing_ok=True)
+        except Exception:
+            pass
     threading.Thread(target=measure_engine, daemon=True).start()
     # pythonw.exe (desktop shortcut) has no console: send output to a log file instead
     if sys.stdout is None or sys.stderr is None:

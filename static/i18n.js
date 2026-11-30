@@ -653,7 +653,11 @@
 "אישור": "OK",
 "יורד פעם אחת, בשימוש הראשון": "Downloads once, the first time you use it",
 "שמור את הערוץ הזה כקובץ": "Save this stem as a file",
-"חבר גיטרה (דרך כרטיס קול, מולטי-אפקט או מגבר עם USB) או מיקרופון, ולחץ \"בחר כניסה\".": "Connect a guitar (through an audio interface, multi-effects unit or USB amp) or a mic, and click \"Choose input\"."
+"חבר גיטרה (דרך כרטיס קול, מולטי-אפקט או מגבר עם USB) או מיקרופון, ולחץ \"בחר כניסה\".": "Connect a guitar (through an audio interface, multi-effects unit or USB amp) or a mic, and click \"Choose input\".",
+"דלג על הגרסה הזו": "Skip this version",
+"לא עכשיו": "Not now",
+"עדכן עכשיו": "Update now",
+"מה חדש": "What's new"
 }
 };
   const D = DICTS[lang] || DICTS.en || {};

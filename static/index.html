@@ -431,6 +431,21 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
 .dlg-h h2{font-size:15px}
 .dlg-b{padding:16px 18px;max-height:72vh;overflow:auto}
 .dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;background:#15181b;border-radius:0 0 8px 8px}
+.about-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+.about-links a{color:var(--amber)}
+.upd-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg2);font-size:13px;margin:4px 0 8px}
+.upd-box .sp{flex:1}
+.upd-box b{color:var(--text)}
+.upd-auto{margin:4px 0 2px;font-size:12.5px}
+.upd-bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 14px;border-radius:20px;background:#1d2228;border:1px solid #3a4250;box-shadow:0 10px 30px #0009;font-size:13px;color:var(--text)}
+.upd-bar[hidden]{display:none}
+.upd-bar i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px #46d48399}
+#updDlg{width:min(560px,94vw)}
+.upd-notes{white-space:pre-wrap;font-size:13px;line-height:1.55;color:var(--dim);max-height:44vh;overflow:auto;unicode-bidi:plaintext}
+.upd-notes:empty{display:none}
+.upd-prog{margin-top:10px;font-size:13px;color:var(--text);display:flex;align-items:center;gap:10px}
+.upd-prog:empty{display:none}
+.upd-prog.err{color:#ff8a96}
 dialog.ask{width:min(440px,92vw)}
 dialog.ask #askMsg{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--text);unicode-bidi:plaintext}
 dialog.ask .askd{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--dim)}
@@ -964,6 +979,12 @@ body.idle .topbar .unit{opacity:.4}
 <div id="overlay"><div class="box"><div class="spin"></div><div id="overlayMsg">טוען…</div></div></div>
 <div id="toasts"></div>
 
+<dialog id="updDlg">
+  <div class="dlg-h"><h2 id="updTitle"></h2><span style="flex:1"></span><button class="ghost icon" onclick="updDlg.close()">✕</button></div>
+  <div class="dlg-b"><div class="upd-notes" id="updNotes" dir="auto" translate="no"></div><div class="upd-prog" id="updProg"></div></div>
+  <div class="dlg-f"><button class="ghost" id="updSkip">דלג על הגרסה הזו</button><span class="est"></span><button id="updLater">לא עכשיו</button><button class="primary" id="updGo">עדכן עכשיו</button></div>
+</dialog>
+<div class="upd-bar" id="updBar" hidden><i></i><span id="updBarTxt"></span><button class="sm" id="updBarOpen">מה חדש</button><button class="ghost icon sm" id="updBarX" title="לא עכשיו">✕</button></div>
 <dialog id="askDlg" class="ask">
   <div class="dlg-b"><p id="askMsg"></p><p class="askd" id="askDetail"></p></div>
   <div class="dlg-f"><span class="est"></span><button id="askNo">ביטול</button><button class="primary" id="askYes">אישור</button></div>
@@ -3552,6 +3573,11 @@ const HELP = [
 <div class="about-head"><img src="/icon.png" alt=""><div><b>Playover</b><span>גרסה <bdi class="ver-slot"></bdi></span></div></div>
 <p>מפרידים כל שיר לערוצים, ומנגנים מעליו. אולפן תרגול לגיטריסטים, בסיסטים, מתופפים וזמרים, שרץ כולו על המחשב שלך.</p>
 <p class="about-copy" dir="ltr">Copyright © 2026 Nethanel Didi (נתנאל דידי)</p>
+<p class="about-links"><a href="#" data-ext="https://github.com/playover-app/playover">הפרויקט בגיטהאב</a><a href="#" data-ext="https://github.com/playover-app/playover/issues/new">דיווח על באג או הצעה</a><a href="#" data-ext="https://github.com/playover-app/playover/releases">כל הגרסאות</a></p>
+<h4>עדכונים</h4>
+<div class="upd-box" id="updBox"></div>
+<label class="check upd-auto"><input type="checkbox" data-updauto> לבדוק פעם ביום אם יש גרסה חדשה</label>
+<p class="tip">הבדיקה פונה רק לגיטהאב, ולא שולחת שום מידע עליך או על השירים שלך.</p>
 <h4>רישיון</h4>
 <p>Playover הוא תוכנה חופשית: מותר להפיץ ולשנות אותה לפי תנאי <b>GNU General Public License</b>, גרסה 3 או (לבחירתך) כל גרסה מאוחרת יותר, כפי שפרסמה הקרן לתוכנה חופשית.</p>
 <p>התוכנה מופצת בתקווה שתועיל, אבל <b>ללא שום אחריות</b>, אפילו לא אחריות משתמעת לסחירות או להתאמה למטרה מסוימת.</p>
@@ -3559,11 +3585,16 @@ const HELP = [
 <pre class="about-license" hidden dir="ltr"></pre>
 <h4>בזכות</h4>
 <p>Playover נשען על פרויקטים מצוינים בקוד פתוח, וכל אחד מהם בא עם הרישיון שלו: Demucs (Meta) להפרדה, python-audio-separator ומודלי RoFormer והקריוקי של הקהילה, Whisper (OpenAI) לתמלול, pedalboard (Spotify) לפיץ׳, לטמפו ולאפקטים, librosa לזיהוי פעמות, סולם ואקורדים, FastAPI ו-pywebview, yt-dlp ו-FFmpeg, uv, והגופנים IBM Plex, Barlow ו-DSEG.</p>
-<p class="tip">הקוד המלא נמצא בתיקיית התוכנה, וכל מי שמקבל את Playover רשאי לקבל אותו.</p>`],
+<p class="tip">הקוד המלא נמצא בתיקיית התוכנה ובגיטהאב, וכל מי שמקבל את Playover רשאי לקבל אותו.</p>`],
   en: ["About Playover", `
 <div class="about-head"><img src="/icon.png" alt=""><div><b>Playover</b><span>Version <bdi class="ver-slot"></bdi></span></div></div>
 <p>Split any song into stems, then play over it. A practice studio for guitarists, bassists, drummers and singers, running entirely on your own computer.</p>
 <p class="about-copy" dir="ltr">Copyright © 2026 Nethanel Didi</p>
+<p class="about-links"><a href="#" data-ext="https://github.com/playover-app/playover">Project on GitHub</a><a href="#" data-ext="https://github.com/playover-app/playover/issues/new">Report a bug or suggest something</a><a href="#" data-ext="https://github.com/playover-app/playover/releases">All versions</a></p>
+<h4>Updates</h4>
+<div class="upd-box" id="updBox"></div>
+<label class="check upd-auto"><input type="checkbox" data-updauto> Check once a day for a new version</label>
+<p class="tip">The check only contacts GitHub and sends nothing about you or your songs.</p>
 <h4>License</h4>
 <p>Playover is free software: you can redistribute it and/or modify it under the terms of the <b>GNU General Public License</b> as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.</p>
 <p>It is distributed in the hope that it will be useful, but <b>without any warranty</b>; without even the implied warranty of merchantability or fitness for a particular purpose.</p>
@@ -3571,8 +3602,99 @@ const HELP = [
 <pre class="about-license" hidden dir="ltr"></pre>
 <h4>Credits</h4>
 <p>Playover stands on excellent open-source projects, each under its own license: Demucs (Meta) for separation, python-audio-separator and the community's RoFormer and karaoke models, Whisper (OpenAI) for lyrics, pedalboard (Spotify) for pitch, tempo and effects, librosa for beats, key and chords, FastAPI and pywebview, yt-dlp and FFmpeg, uv, and the IBM Plex, Barlow and DSEG fonts.</p>
-<p class="tip">The full source code is in the app's folder, and everyone who receives Playover is entitled to it.</p>`] }
+<p class="tip">The full source code is in the app's folder and on GitHub, and everyone who receives Playover is entitled to it.</p>`] }
 ];
+/* ============================== updates ============================== */
+// Asks the server (which asks GitHub) whether a newer release exists. "Update now" has the server
+// download it, check its SHA-256, close the app and run update.ps1, which brings Playover back up.
+const updDlg = $("#updDlg");
+const Upd = {
+  info: null, busy: false,
+  get auto() { return S.data.updateCheck !== false; },
+  async check(force = false) {
+    try { this.info = await api("/api/update/check" + (force ? "?force=1" : "")); } catch { this.info = null; }
+    return this.info;
+  },
+  async startup() {
+    // "updated to X" once, after an update
+    if (STATUS.version && S.data.lastVersion && S.data.lastVersion !== STATUS.version)
+      setTimeout(() => toast(tl(`Playover עודכן לגרסה ${STATUS.version}`, `Playover was updated to ${STATUS.version}`)), 1200);
+    if (STATUS.version && S.data.lastVersion !== STATUS.version) { S.data.lastVersion = STATUS.version; S.save(); }
+    if (!this.auto) return;
+    const i = await this.check();
+    if (i?.available && i.version !== S.data.updateSkip) this.showBar();
+  },
+  showBar() {
+    $("#updBarTxt").textContent = tl(`גרסה ${this.info.version} זמינה`, `Version ${this.info.version} is available`);
+    $("#updBar").hidden = false;
+  },
+  hideBar() { $("#updBar").hidden = true; },
+  renderBox() {
+    const box = $("#updBox"); if (!box) return;
+    const chk = $("#helpBody [data-updauto]"); if (chk) chk.checked = this.auto;
+    const i = this.info;
+    if (this.busy) box.innerHTML = `<span class="spin sm"></span><span>${tl("בודק…", "Checking…")}</span>`;
+    else if (!i) box.innerHTML = `<span>${tl("עוד לא נבדק", "Not checked yet")}</span><span class="sp"></span><button class="sm" data-updcheck>${tl("בדוק עכשיו", "Check now")}</button>`;
+    else if (i.error) box.innerHTML = `<span>${tl("לא הצלחתי לבדוק: אין חיבור לגיטהאב.", "Couldn't check: GitHub can't be reached.")}</span><span class="sp"></span><button class="sm" data-updcheck>${tl("נסה שוב", "Try again")}</button>`;
+    else if (i.available) box.innerHTML = `<span>${tl("גרסה חדשה זמינה:", "A new version is available:")} <b>${esc(i.version)}</b></span><span class="sp"></span><button class="sm primary" data-updopen>${tl("מה חדש ועדכון", "What's new & update")}</button>`;
+    else box.innerHTML = `<span>${tl(`יש לך את הגרסה האחרונה (${esc(i.current)})`, `You have the latest version (${esc(i.current)})`)}</span><span class="sp"></span><button class="sm" data-updcheck>${tl("בדוק שוב", "Check again")}</button>`;
+  },
+  async manualCheck() {
+    this.busy = true; this.renderBox();
+    await this.check(true);
+    this.busy = false; this.renderBox();
+    if (this.info?.available) this.showBar();
+  },
+  open() {
+    const i = this.info; if (!i?.available) return;
+    $("#updTitle").textContent = tl(`גרסה ${i.version} זמינה`, `Version ${i.version} is available`);
+    // release notes are Markdown: show them as plain readable text, without the checksum line
+    $("#updNotes").textContent = (i.notes || "").replace(/\r/g, "").split("\n")
+      .filter(l => !/^\s*SHA-?256/i.test(l)).map(l => l.replace(/^#{1,6}\s*/, "").replace(/^\s*[-*]\s+/, "• ").replace(/\*\*(.+?)\*\*/g, "$1").replace(/`([^`]*)`/g, "$1"))
+      .join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    $("#updProg").textContent = ""; $("#updProg").className = "upd-prog";
+    $("#updGo").disabled = false; $("#updSkip").disabled = false;
+    $("#updGo").textContent = i.auto ? tl("עדכן עכשיו", "Update now") : tl("פתח את עמוד ההורדה", "Open the download page");
+    if (!updDlg.open) updDlg.showModal();
+  },
+  async go() {
+    const i = this.info;
+    if (!i.auto) { openExt(i.page); return; }
+    if (Rec.active) { toast(tl("עצור את ההקלטה לפני העדכון", "Stop recording before updating"), 1); return; }
+    const p = $("#updProg");
+    $("#updGo").disabled = true; $("#updSkip").disabled = true;
+    try { await jpost("/api/update/apply", {}); }
+    catch (e) { p.className = "upd-prog err"; p.textContent = e.message; $("#updGo").disabled = false; $("#updSkip").disabled = false; return; }
+    const STAGE = { start: tl("מתחיל…", "Starting…"), download: tl("מוריד את העדכון…", "Downloading the update…"),
+      verify: tl("בודק את טביעת האצבע של הקובץ…", "Checking the file's fingerprint…"),
+      restart: tl("Playover נסגר ויעלה מחדש בעוד רגע. חלון קטן יראה את ההתקדמות.", "Playover is closing and will start again in a moment. A small window shows the progress.") };
+    for (;;) {
+      let st; try { st = await api("/api/update/status"); }
+      catch { p.innerHTML = `<span class="spin sm"></span>${STAGE.restart}`; return; }      // the app has closed: the updater took over
+      if (st.stage === "error") { p.className = "upd-prog err"; p.textContent = tl("העדכון נכשל: ", "The update failed: ") + st.error; $("#updGo").disabled = false; $("#updSkip").disabled = false; return; }
+      p.innerHTML = `<span class="spin sm"></span>${STAGE[st.stage] || ""}`;
+      await new Promise(r => setTimeout(r, 500));
+    }
+  },
+};
+$("#updBarOpen").onclick = () => Upd.open();
+$("#updBarX").onclick = () => Upd.hideBar();
+$("#updLater").onclick = () => { updDlg.close(); Upd.hideBar(); };
+$("#updSkip").onclick = () => { S.data.updateSkip = Upd.info?.version; S.save(); updDlg.close(); Upd.hideBar(); toast(tl("לא נציע שוב את הגרסה הזו", "We won't offer this version again")); };
+$("#updGo").onclick = () => Upd.go();
+$("#helpBody").addEventListener("click", e => {
+  if (e.target.closest("[data-updcheck]")) { e.preventDefault(); Upd.manualCheck(); }
+  if (e.target.closest("[data-updopen]")) { e.preventDefault(); Upd.open(); }
+});
+$("#helpBody").addEventListener("change", e => {
+  if (e.target.matches("[data-updauto]")) { S.data.updateCheck = e.target.checked; S.save(); }
+});
+// links to the project open in the computer's browser, not inside the app window
+async function openExt(url) {
+  try { await jpost("/api/open-link", { url }); } catch { window.open(url, "_blank"); }
+}
+document.addEventListener("click", e => { const a = e.target.closest("[data-ext]"); if (a) { e.preventDefault(); openExt(a.dataset.ext); } });
+
 /* ============================== job log viewer ============================== */
 const logDlg = $("#logDlg"), LOG_TITLES = { separate: "הפרדה", karaoke: "פיצול שירה", lyrics: "תמלול", analyze: "ניתוח" };
 let logTimer = null, logFor = null;
@@ -3668,6 +3790,7 @@ function renderHelp(id) {
   const h = HELP.find(x => x.id === helpSec) || HELP[0];
   $("#helpBody").innerHTML = `<h3>${h[k][0]}</h3>${h[k][1]}`;
   $("#helpBody").querySelectorAll(".ver-slot").forEach(e => e.textContent = STATUS.version || "");
+  if (helpSec === "about") Upd.renderBox();
   $("#helpBody").scrollTop = 0;
 }
 function toggleHelp() {
@@ -4212,6 +4335,7 @@ $("#upGo").onclick = async () => {
   await refreshLibrary();
   renderReadouts(); renderSets();
   Agent.connect(); loadPhone(); initTunerUI(); showRack(S.data.ui?.rack || "metro");
+  Upd.startup();
 })();
 </script>
 </body>

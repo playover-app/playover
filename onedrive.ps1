@@ -17,7 +17,12 @@ Write-Host "Folder: $AppDir"
 Write-Host 'OneDrive would upload everything Playover downloads (Python and AI models, several GB)'
 Write-Host 'and every song you separate to the cloud, which fills the free OneDrive space quickly.'
 Write-Host ''
-do { $a = (Read-Host "Move Playover to $target now? [Y/N]").Trim().ToUpper() } until ($a -in 'Y', 'N')
+while ($true) {
+    $a = (Read-Host "Move Playover to $target now? [Y/N]").Trim().ToUpper()
+    if ($a -in 'Y', 'YES') { $a = 'Y'; break }
+    if ($a -in 'N', 'NO') { $a = 'N'; break }
+    Write-Host '  Please type Y or N (check that the keyboard is set to English).' -ForegroundColor Yellow
+}
 if ($a -eq 'N') {
     New-Item -ItemType File -Force -Path (Join-Path $AppDir '.onedrive-ok') | Out-Null    # don't ask again
     Write-Host 'OK, staying here. (Delete the file .onedrive-ok to be asked again.)'
